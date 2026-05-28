@@ -1,0 +1,64 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function hasRole(role) {
+      return signedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == role;
+    }
+
+    function isOwner(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    match /users/{userId} {
+      allow create: if isOwner(userId)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.role == "customer";
+      allow read: if isOwner(userId) || hasRole("admin");
+      allow update: if isOwner(userId)
+        && !("role" in request.resource.data.diff(resource.data).affectedKeys())
+        || hasRole("admin");
+      allow delete: if hasRole("admin");
+    }
+
+    match /bookings/{bookingId} {
+      allow create: if signedIn()
+        && (hasRole("customer") || hasRole("admin"));
+      allow read: if hasRole("admin")
+        || (signedIn() && resource.data.customerUid == request.auth.uid);
+      allow update: if hasRole("admin")
+        || (signedIn()
+          && resource.data.customerUid == request.auth.uid
+          && request.resource.data.status in ["Cancelled", "Reschedule Requested"]);
+      allow delete: if hasRole("admin");
+    }
+
+    match /customers/{customerId} {
+      allow read, write: if hasRole("admin");
+    }
+
+    match /services/{serviceId} {
+      allow read: if true;
+      allow write: if hasRole("admin");
+    }
+
+    match /inventory/{itemId} {
+      allow read, write: if hasRole("admin");
+    }
+
+    match /staff/{staffId} {
+      allow read, write: if hasRole("admin");
+    }
+
+    match /reports/{reportId} {
+      allow read, write: if hasRole("admin");
+    }
+
+    match /{document=**} {
+      allow read, write: if hasRole("admin");
+    }
+  }
+}

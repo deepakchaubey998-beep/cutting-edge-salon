@@ -1,0 +1,57 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-display: "Cormorant Garamond";
+  --font-sans: "Inter";
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: #fbf7ef;
+  color: #191714;
+}
+
+::selection {
+  background: #d8b192;
+  color: #191714;
+}
+
+.paper-grain {
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(197, 155, 109, 0.10), transparent 28%),
+    radial-gradient(circle at 82% 8%, rgba(234, 216, 202, 0.35), transparent 24%),
+    linear-gradient(135deg, rgba(255,255,255,.48) 0 25%, transparent 25% 50%, rgba(255,255,255,.35) 50% 75%, transparent 75%);
+  background-size: 100% 100%, 100% 100%, 42px 42px;
+}
+
+.luxury-link {
+  position: relative;
+}
+
+.luxury-link::after {
+  background: #c59b6d;
+  bottom: -6px;
+  content: "";
+  height: 1px;
+  left: 0;
+  position: absolute;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 220ms ease;
+  width: 100%;
+}
+
+.luxury-link:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
